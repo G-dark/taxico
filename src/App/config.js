@@ -44,8 +44,9 @@ export const config2 = {
   database: DATABASE, // Nombre de la base de datos
   options: {
     encrypt: true, // Para Azure, en servidores locales puede ser false
-    trustServerCertificate: true, // Para servidores locales en desarrollo
+    trustServerCertificate: false, // Para servidores locales en desarrollo
   },
   requestTimeout: 30000, // 30 segundos
   connectionTimeout: 30000, // 30 segundos
+  port: 1433,
 };
