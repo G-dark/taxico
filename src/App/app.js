@@ -17,7 +17,7 @@ const app = express();
 
 app.use(express.json());
 const allowedOrigins = [FE, "http://localhost:3000"]
-app.use(cors({ credentials: true, origin: (origin) =>{
+app.use(cors({ credentials: true, origin: (origin) => {
   if(allowedOrigins.includes(origin)) return true
 },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -232,5 +232,8 @@ app.use(car);
 app.use(carFee);
 
 app.listen(PORT, '0.0.0.0',() => {
-  console.log(`escuchando en el puerto, ${PORT}`);
-});
+console.log("STARTING IN " + PORT)
+fetch('https://ifconfig.me')
+  .then(response => response.text())
+  .then(ip => console.log(`La IP pública de salida es: ${ip}`))
+  .catch(err => console.error('Error al obtener la IP:', err));})
