@@ -3,7 +3,6 @@ import bcrypt from "bcryptjs";
 import { Validation } from "../Utils/validation.js";
 import { config2, SALT_OR_ROUNDS, SECRET_KEY } from "../App/config.js";
 import jwt from "jsonwebtoken";
-import cookieParser from "cookie-parser";
 const pool = new sql.ConnectionPool(config2);
 
 export const registUser = async (req, res) => {

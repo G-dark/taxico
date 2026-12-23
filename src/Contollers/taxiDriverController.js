@@ -37,7 +37,7 @@ export const getDrivers = (req, res) => {
 export const registerDriver = (req, res) => {
   const { fn, sn, ln, alias, ID, car,user } = req.body;
   const query = `INSERT INTO taxiDrivers(firstname,secondname,lastname,alias,ID,car,_status,registered_by,registered_at,deficit) VALUES(@valor1,@valor2
-              ,@valor3, @valor4,@valor5,@valor6,1,@valor7,SYSDATETIMEOFFSET(),0);`;
+              ,@valor3, @valor4,@valor5,@valor6,1,@valor7,SYSDATETIMEOFFSET() AT TIME ZONE 'SA Pacific Standard Time',0);`;
   pool
     .connect()
     .then(() => {
@@ -63,7 +63,7 @@ export const registerDriver = (req, res) => {
 export const updateDriver = (req, res) => {
   const { fn, sn, ln, alias, ID, car, status,deficit }= req.body;
   const {id} = req.params;
-  const query = `UPDATE taxiDrivers SET firstname = @valor1 ,secondname = @valor2,lastname = @valor3,alias = @valor4, 
+  const query = `UPDATE taxiDrivers SET firstname = @valor1 ,secondname = @valor2,lastname = @valor3,alias = @valor4,
   ID = @valor5, car = @valor6, _status= @valor8, deficit= @valor9 WHERE ID = @valor7`;
   pool
     .connect()
