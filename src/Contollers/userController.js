@@ -62,13 +62,13 @@ export const logUser = async (req, res) => {
           .cookie("access_token", token, {
             httpOnly: true,
             secure: process.env.ENV === "production",
-            sameSite: "strict",
+            sameSite: "None",
             maxAge: 1000 * 60 * 60,
           })
           .send(log);
       })
       .catch((err) => {
-        return res.status(404).json({message:"Error en el inicio de sesion"});
+        return res.status(404).json({message:err});
       });
   } catch (error) {
     return res.status(401).json({ message: error.message });
@@ -100,9 +100,9 @@ export const refreshToken = async (req, res) => {
         return res
           .status(200)
           .cookie("access_token", token, {
-            httpOnly: false,
+            httpOnly: true,
             secure: process.env.ENV === "production",
-            sameSite: "strict",
+            sameSite: "None",
             maxAge: 1000 * 60 * 60,
           })
           .send(log);
