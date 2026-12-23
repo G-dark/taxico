@@ -18,9 +18,7 @@ app.use(cookieParser());
 
 app.use(express.json());
 const allowedOrigins = [FE, "http://localhost:3000"]
-app.use(cors({ credentials: true, origin: (origin) => {
-  if(allowedOrigins.includes(origin)) return true
-},
+app.use(cors({ credentials: true, origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"], }));
 app.use(cookieParser());
