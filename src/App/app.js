@@ -22,6 +22,8 @@ app.use(
   cors({
     credentials: true,
     origin: (origin, callback) => {
+      console.log("Origen recibido:", origin);
+      console.log("Orígenes permitidos:", allowedOrigins);
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, origin || false);
       } else {
