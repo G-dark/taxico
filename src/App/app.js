@@ -20,9 +20,9 @@ app.use(express.json());
 const allowedOrigins = [FE, "http://localhost:3000"]
 app.use(cors({ credentials: true, origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"], }));
-app.use(cookieParser());
+    allowedHeaders: ["Content-Type", "Authorization"], optionsSuccessStatus: 204 }));
 app.use(login);
+app.use(cookieParser());
 app.options('*', cors());
 app.use((req, res, next) => {
   const token = req.cookies.access_token;
