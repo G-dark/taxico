@@ -17,9 +17,13 @@ const app = express();
 app.use(cookieParser());
 
 app.use(express.json());
-app.use(cors({ credentials: true, origin: [FE,FE2],
-              methods: ['GET', 'POST', 'PUT','PATCH', 'DELETE', 'OPTIONS'] }));
-
+const allowedOrigins = [FE, "http://localhost:3000"]
+app.use(cors({ credentials: true, origin: (origin) =>{
+  if(allowedOrigins.includes(origin)) return true
+},
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"], }));
+app.use(cookieParser());
 app.use(login);
 app.options('*', cors());
 app.use((req, res, next) => {
@@ -57,11 +61,11 @@ cron.schedule("30 12 1 * *", async() => {
     })
 
     fees = await res.json()
-    
+
   } catch(Error){
     console.error("Error",Error)
   }
-    
+
 
   //reparaciones
   try{
@@ -70,11 +74,11 @@ cron.schedule("30 12 1 * *", async() => {
     })
 
     repairs = await res2.json()
-    
+
   } catch(Error){
     console.error("Error",Error)
   }
-    
+
 
   //Vehiculos
   try{
@@ -83,33 +87,33 @@ cron.schedule("30 12 1 * *", async() => {
     })
 
     cars = await res3.json()
-    
+
   } catch(Error){
     console.error("Error",Error)
   }
 
   let gains= [];
   let maintenances= [];
-  
+
   for (let index = 0; index < cars.length; index++) {
     gains.push(0);
     maintenances.push(0);
   }
-  
+
   for (let index = 0; index < fees.length; index++) {
     for (let j = 0; j < cars.length; j++) {
       const date = fees[index].delivery_date.split("T")
-      if (cars[j].registration === fees[index].car && 
+      if (cars[j].registration === fees[index].car &&
         today.getMonth() === (new Date(date[0])).getMonth() ){
         gains[j] += fees[index].amount;
       }
     }
   }
- 
+
   for (let index = 0; index < repairs.length; index++) {
     for (let j = 0; j < cars.length; j++) {
       const date = repairs[index].repair_date.split("T")
-      if ((cars[j].registration === repairs[index].car) && 
+      if ((cars[j].registration === repairs[index].car) &&
       today.getMonth() === (new Date(date[0])).getMonth()){
         console.log(repairs[index].car)
         maintenances[j] += repairs[index].cost;
@@ -117,9 +121,9 @@ cron.schedule("30 12 1 * *", async() => {
     }
   }
 
-  
+
   for (let index = 0; index < cars.length; index++) {
-   
+
     const residuo = gains[index] - maintenances[index];
     const bodyy = {
       gain: gains[index],
@@ -133,12 +137,12 @@ cron.schedule("30 12 1 * *", async() => {
         body: JSON.stringify(bodyy),
         headers: { "Content-Type": "application/json", 'Cookie': cookie },
       })
-      
+
     } catch(Error){
       console.error("Error",Error)
     }
-    
-      
+
+
   }
 });
 
@@ -162,7 +166,7 @@ cron.schedule("30 12 * * *", async() => {
     })
 
     drivers = await res.json()
-    
+
   } catch(Error){
     console.error("Error",Error)
   }
@@ -174,18 +178,18 @@ cron.schedule("30 12 * * *", async() => {
     })
 
     fees = await res2.json()
-    
+
   } catch(Error){
     console.error("Error",Error)
   }
-  
+
   for (let index = 0; index < drivers.length; index++) {
     const partes = drivers[index].registered_at.split("T");
     const today = moment(new Date());
     const registeredat = moment(partes[0]);
 
     const paydays = today.diff(registeredat, "days");
-    
+
     let payeddays = 0;
 
     for (let j = 0; j < fees.length; j++) {
@@ -202,11 +206,11 @@ cron.schedule("30 12 * * *", async() => {
     const diferencia = payeddays - paydays;
     console.log("Diferencia",diferencia, paydays,payeddays)
     const deficit=diferencia*50000
-    
+
     const bodyy = {
-      fn:drivers[index].firstname, sn: drivers[index].secondname, 
-      ln:drivers[index].lastname, alias:drivers[index].alias, 
-      ID:drivers[index].ID, car:drivers[index].car, 
+      fn:drivers[index].firstname, sn: drivers[index].secondname,
+      ln:drivers[index].lastname, alias:drivers[index].alias,
+      ID:drivers[index].ID, car:drivers[index].car,
       status:drivers[index]._status, deficit:deficit };
     try{
       const res4 = await fetch(ENDPOINT + "/Driver/"+drivers[index].ID, {
@@ -214,20 +218,22 @@ cron.schedule("30 12 * * *", async() => {
         body: JSON.stringify(bodyy),
         headers: { "Content-Type": "application/json", 'Cookie': cookie },
       })
-      
+
     } catch(Error){
       console.error("Error",Error)
     }
-    
-      
+
+
   }
-  
+
 })
 app.use(fee);
 app.use(repair);
 app.use(taxiDriver);
 app.use(car);
 app.use(carFee);
+
+app.listen(PORT, '0.0.0.0',() => {
 fetch('https://ifconfig.me')
   .then(response => response.text())
   .then(ip => console.log(`La IP pública de salida es: ${ip}`))
