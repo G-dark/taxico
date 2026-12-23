@@ -3,7 +3,7 @@ import cors from "cors";
 import fee from "../Routes/fee.routes.js";
 import repair from "../Routes/repair.routes.js";
 import taxiDriver from "../Routes/taxiDriver.routes.js";
-import { PORT, SECRET_KEY, ENDPOINT, FE } from "./config.js";
+import { PORT, SECRET_KEY, ENDPOINT, FE, FE2 } from "./config.js";
 import car from "../Routes/car.routes.js";
 import carFee from "../Routes/carFee.routes.js";
 import login from "../Routes/login.routes.js";
@@ -14,6 +14,7 @@ import fetch from "node-fetch";
 import moment from "moment"
 
 const app = express();
+app.use(cookieParser());
 
 app.use(express.json());
 const allowedOrigins = [FE, "http://localhost:3000"]
@@ -24,6 +25,7 @@ app.use(cors({ credentials: true, origin: (origin) =>{
     allowedHeaders: ["Content-Type", "Authorization"], }));
 app.use(cookieParser());
 app.use(login);
+app.options('*', cors());
 app.use((req, res, next) => {
   const token = req.cookies.access_token;
   req.session = { user: null };
@@ -232,5 +234,10 @@ app.use(car);
 app.use(carFee);
 
 app.listen(PORT, '0.0.0.0',() => {
+fetch('https://ifconfig.me')
+  .then(response => response.text())
+  .then(ip => console.log(`La IP pública de salida es: ${ip}`))
+  .catch(err => console.error('Error al obtener la IP:', err));
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`escuchando en el puerto, ${PORT}`);
 });
